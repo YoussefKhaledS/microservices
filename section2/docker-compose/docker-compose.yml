@@ -2,6 +2,8 @@ services:
   accounts:
     image: "youssef0010/microservice:accounts"
     container_name: accounts-ms
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-default}
     ports:
       - "8081:8081"
     deploy:
