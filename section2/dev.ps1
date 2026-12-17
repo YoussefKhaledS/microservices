@@ -11,6 +11,10 @@
   .\dev.ps1 -Logs accounts       # follow the logs of accounts (Ctrl+C to exit)
   .\dev.ps1 -Profile qa          # build all, then start with the qa Spring profile
   .\dev.ps1 -NoBuild -Profile prod   # switch the running containers to prod, no rebuild
+  .\dev.ps1 -Sync                # only sync the local branch with GitHub, nothing else
+
+  Every run first syncs the local git branch with commits Claude pushed to GitHub
+  (fetch + move the branch, files on disk untouched). Skip it with -NoSync.
 #>
 param(
     [ValidateSet("accounts", "loans", "cards")]
@@ -19,6 +23,8 @@ param(
     [switch]$BuildOnly,
     [switch]$Down,
     [switch]$Logs,
+    [switch]$Sync,
+    [switch]$NoSync,
     [Alias("Profile")]
     [ValidateSet("default", "qa", "prod")]
     [string]$SpringProfile = "default"
@@ -30,6 +36,33 @@ $BaseImage   = "eclipse-temurin:25-jre"
 $Jdk         = Join-Path $env:USERPROFILE ".jdks\openjdk-25"
 
 function Invoke-Compose { docker compose -f $ComposeFile @args }
+
+# Claude commits and pushes from a copy of the repo whose files are the same as the ones
+# already on this disk. A plain "git pull" then refuses ("local changes would be overwritten"),
+# so instead: fetch, and if GitHub is simply ahead of us, move the branch to it with a
+# mixed reset, which changes git's pointer and index only, never the files on disk.
+function Sync-Repo {
+    $branch = git -C $Root rev-parse --abbrev-ref HEAD
+    git -C $Root fetch -q origin $branch 2>$null
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "Could not reach GitHub - skipping git sync" -ForegroundColor Yellow
+        return
+    }
+    $local  = git -C $Root rev-parse HEAD
+    $remote = git -C $Root rev-parse "origin/$branch"
+    if ($local -eq $remote) { return }
+
+    git -C $Root merge-base --is-ancestor HEAD "origin/$branch"
+    if ($LASTEXITCODE -eq 0) {
+        git -C $Root reset -q "origin/$branch"
+        Write-Host "Git: synced '$branch' with GitHub ($($remote.Substring(0,7))) - files on disk untouched" -ForegroundColor Green
+    } else {
+        Write-Host "Git: '$branch' has local commits that are not on GitHub - not syncing, push them first" -ForegroundColor Yellow
+    }
+}
+
+if (-not $NoSync) { Sync-Repo }
+if ($Sync) { exit 0 }
 
 if ($Down) { Invoke-Compose down; exit $LASTEXITCODE }
 if ($Logs) { Invoke-Compose logs -f @Services; exit $LASTEXITCODE }
