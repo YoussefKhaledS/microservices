@@ -23,12 +23,6 @@ spring:
         # --- option 2: a folder on disk (set profiles.active: native) ---
         # native:
         #   search-locations: "file:///D:/Courses/microservices/section2/configserver/src/main/resources/config"
-  # Spring Cloud Bus: carries "refresh" events to every service
-  rabbitmq:
-    host: "localhost"
-    port: 5672
-    username: "guest"
-    password: "guest"
 
 # key for {cipher} values (POST /encrypt, POST /decrypt).
 # Course project only: in a real system pass it as the ENCRYPT_KEY environment variable, never in Git
@@ -39,7 +33,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: "*"    # /actuator/health, /actuator/busrefresh, ... (and /monitor for webhooks)
+        include: "*"    # /actuator/health, /actuator/env, ...
   health:
     readiness-state:
       enabled: true

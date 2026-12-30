@@ -5,23 +5,39 @@ services:
     networks:
       - eazybank
 
+  microservice-db-config:
+    extends:
+      service: network-deploy-service
+    image: mysql:8.4
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 350m
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]   # UP once MySQL accepts connections
+      timeout: 10s
+      retries: 10
+      interval: 10s
+      start_period: 10s
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-root}
+
   microservice-base-config:
     extends:
       service: network-deploy-service
+    restart: unless-stopped
     deploy:
       resources:
         limits:
           memory: 700m
-    environment:
-      SPRING_RABBITMQ_HOST: "rabbit"          # Bus events go through the rabbit container
 
   microservice-configserver-config:
     extends:
       service: microservice-base-config
-    depends_on:
-      configserver:
-        condition: service_healthy            # start only after the config server is ready
     environment:
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-default}
-      # inside Docker, "localhost" is the container itself -> use the configserver service name
+      # inside Docker, "localhost" is the container itself -> use the service names
       SPRING_CONFIG_IMPORT: "configserver:http://configserver:8071/"
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-root}

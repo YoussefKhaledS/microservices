@@ -8,31 +8,22 @@ spring:
     # read build.version, accounts.* etc. from the Config Server (accounts.yml + accounts-<profile>.yml)
     import: "optional:configserver:http://localhost:8071/"
   datasource:
-    url: "jdbc:h2:mem:testdb"
-    driverClassName: "org.h2.Driver"
-    username: sa
-    password: ''
-  h2:
-    console:
-      enabled: true
+    # local runs: the accountsdb MySQL container from docker-compose (3306 on your laptop)
+    # in Docker this is overridden by SPRING_DATASOURCE_URL in docker-compose.yml
+    url: "jdbc:mysql://localhost:3306/accountsdb"
+    username: root
+    password: root
   jpa:
-    database-platform: "org.hibernate.dialect.H2Dialect"
-    hibernate:
-      ddl-auto: update
     show-sql: true
-
-  # Spring Cloud Bus: listen for "refresh" events
-  rabbitmq:
-    host: "localhost"
-    port: 5672
-    username: "guest"
-    password: "guest"
+  sql:
+    init:
+      mode: always   # run schema.sql on startup (Spring only does it automatically for H2)
 
 management:
   endpoints:
     web:
       exposure:
-        include: "*"    # /actuator/refresh (this service) and /actuator/busrefresh (all services)
+        include: "*"    # /actuator/refresh, /actuator/health, ...
 
 logging:
   pattern:

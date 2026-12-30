@@ -124,4 +124,4 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 Write-Host ""
 Invoke-Compose ps
 Write-Host "`nconfigserver: http://localhost:8071   accounts: http://localhost:8081   loans: http://localhost:8090   cards: http://localhost:9000" -ForegroundColor Green
-Write-Host "RabbitMQ UI: http://localhost:15672 (guest / guest)" -ForegroundColor Green
+Write-Host "MySQL: accountsdb localhost:3306   loansdb localhost:3307   cardsdb localhost:3308   (root / root)" -ForegroundColor Green
