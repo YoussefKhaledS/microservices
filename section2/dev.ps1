@@ -5,6 +5,7 @@
 .EXAMPLE
   .\dev.ps1                      # build all services, then start/refresh them
   .\dev.ps1 accounts cards       # build only accounts and cards, then start/refresh
+  .\dev.ps1 configserver          # rebuild only the config server
   .\dev.ps1 -NoBuild             # just start the containers with the images you already have
   .\dev.ps1 -BuildOnly loans     # build loans image, don't touch containers
   .\dev.ps1 -Down                # stop and remove all containers
@@ -17,8 +18,8 @@
   (fetch + move the branch, files on disk untouched). Skip it with -NoSync.
 #>
 param(
-    [ValidateSet("accounts", "loans", "cards")]
-    [string[]]$Services = @("accounts", "loans", "cards"),
+    [ValidateSet("configserver", "accounts", "loans", "cards")]
+    [string[]]$Services = @("configserver", "accounts", "loans", "cards"),
     [switch]$NoBuild,
     [switch]$BuildOnly,
     [switch]$Down,
@@ -122,4 +123,5 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 Write-Host ""
 Invoke-Compose ps
-Write-Host "`naccounts: http://localhost:8081   loans: http://localhost:8090   cards: http://localhost:9000" -ForegroundColor Green
+Write-Host "`nconfigserver: http://localhost:8071   accounts: http://localhost:8081   loans: http://localhost:8090   cards: http://localhost:9000" -ForegroundColor Green
+Write-Host "RabbitMQ UI: http://localhost:15672 (guest / guest)" -ForegroundColor Green

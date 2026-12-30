@@ -2,12 +2,53 @@ spring:
   application:
     name: "configserver"
   profiles:
-    active: native
+    # where the config files come from:
+    #   native = classpath or a folder on disk (see the commented blocks below)
+    #   git    = a Git repository (what real projects use)
+    active: git
   cloud:
     config:
       server:
-        native:
-          search-locations: "classpath:/config"
+        git:
+          # the config files live in this repo, in the folder below, on branch 4.1.0
+          uri: "https://github.com/YoussefKhaledS/microservices.git"
+          default-label: "4.1.0"
+          search-paths: "section2/configserver/src/main/resources/config"
+          timeout: 5            # seconds to wait for GitHub
+          clone-on-start: true  # clone at startup, so a wrong uri fails fast
+          force-pull: true      # discard local changes in the server's clone, always use GitHub
+        # --- option 1: classpath (inside the server's jar) ---
+        # native:
+        #   search-locations: "classpath:/config"
+        # --- option 2: a folder on disk (set profiles.active: native) ---
+        # native:
+        #   search-locations: "file:///D:/Courses/microservices/section2/configserver/src/main/resources/config"
+  # Spring Cloud Bus: carries "refresh" events to every service
+  rabbitmq:
+    host: "localhost"
+    port: 5672
+    username: "guest"
+    password: "guest"
+
+# key for {cipher} values (POST /encrypt, POST /decrypt).
+# Course project only: in a real system pass it as the ENCRYPT_KEY environment variable, never in Git
+encrypt:
+  key: "F8318B09482188BF1EDDA420597E856C"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"    # /actuator/health, /actuator/busrefresh, ... (and /monitor for webhooks)
+  health:
+    readiness-state:
+      enabled: true
+    liveness-state:
+      enabled: true
+  endpoint:
+    health:
+      probes:
+        enabled: true   # /actuator/health/readiness and /liveness, used by Docker healthcheck
 
 server:
   port: 8071

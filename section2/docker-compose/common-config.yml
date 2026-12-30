@@ -1,0 +1,27 @@
+# Shared building blocks for docker-compose.yml (used with "extends")
+
+services:
+  network-deploy-service:
+    networks:
+      - eazybank
+
+  microservice-base-config:
+    extends:
+      service: network-deploy-service
+    deploy:
+      resources:
+        limits:
+          memory: 700m
+    environment:
+      SPRING_RABBITMQ_HOST: "rabbit"          # Bus events go through the rabbit container
+
+  microservice-configserver-config:
+    extends:
+      service: microservice-base-config
+    depends_on:
+      configserver:
+        condition: service_healthy            # start only after the config server is ready
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-default}
+      # inside Docker, "localhost" is the container itself -> use the configserver service name
+      SPRING_CONFIG_IMPORT: "configserver:http://configserver:8071/"

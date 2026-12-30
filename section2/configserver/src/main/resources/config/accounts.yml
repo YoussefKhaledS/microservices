@@ -5,7 +5,8 @@ accounts:
   message: "Welcome to EazyBank accounts related local APIs "
   contactDetails:
     name: "John Doe - Developer"
-    email: "john@eazybank.com"
+    # encrypted with POST http://localhost:8071/encrypt - the server decrypts it before sending it to accounts
+    email: '{cipher}d696b06c4b0caeccc5cb66c4ad13692f27a4c9b6e2f5d307359dcb2d8ce46426b7db6aefec919d370facfd69f6e0432e'
   onCallSupport:
     - (555) 555-1234
     - (555) 523-1345

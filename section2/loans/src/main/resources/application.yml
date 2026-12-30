@@ -3,6 +3,9 @@ server:
 spring:
   application:
     name: loans
+  config:
+    # read loans.yml + loans-<profile>.yml from the Config Server
+    import: "optional:configserver:http://localhost:8071/"
   datasource:
     url: jdbc:h2:mem:testdb
     driverClassName: org.h2.Driver
@@ -16,6 +19,19 @@ spring:
     hibernate:
       ddl-auto: update
     show-sql: true
+
+  # Spring Cloud Bus: listen for "refresh" events
+  rabbitmq:
+    host: "localhost"
+    port: 5672
+    username: "guest"
+    password: "guest"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"    # /actuator/refresh (this service) and /actuator/busrefresh (all services)
 
 logging:
   pattern:
