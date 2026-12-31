@@ -53,6 +53,25 @@ services:
       file: common-config.yml
       service: microservice-base-config
 
+  eurekaserver:
+    image: "youssef0010/microservice:eurekaserver"
+    container_name: eurekaserver-ms
+    ports:
+      - "8070:8070"
+    depends_on:
+      configserver:
+        condition: service_healthy
+    healthcheck:
+      # same bash /dev/tcp trick as the config server (the image has no curl)
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8070 && printf 'GET /actuator/health/readiness HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 && grep -q '\"status\":\"UP\"' <&3"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    extends:
+      file: common-config.yml
+      service: microservice-configserver-config
+
   accounts:
     image: "youssef0010/microservice:accounts"
     container_name: accounts-ms
@@ -61,13 +80,13 @@ services:
     environment:
       SPRING_DATASOURCE_URL: "jdbc:mysql://accountsdb:3306/accountsdb"
     depends_on:
-      configserver:
+      eurekaserver:
         condition: service_healthy
       accountsdb:
         condition: service_healthy
     extends:
       file: common-config.yml
-      service: microservice-configserver-config
+      service: microservice-eureka-config
 
   loans:
     image: "youssef0010/microservice:loans"
@@ -77,13 +96,13 @@ services:
     environment:
       SPRING_DATASOURCE_URL: "jdbc:mysql://loansdb:3306/loansdb"
     depends_on:
-      configserver:
+      eurekaserver:
         condition: service_healthy
       loansdb:
         condition: service_healthy
     extends:
       file: common-config.yml
-      service: microservice-configserver-config
+      service: microservice-eureka-config
 
   cards:
     image: "youssef0010/microservice:cards"
@@ -93,13 +112,13 @@ services:
     environment:
       SPRING_DATASOURCE_URL: "jdbc:mysql://cardsdb:3306/cardsdb"
     depends_on:
-      configserver:
+      eurekaserver:
         condition: service_healthy
       cardsdb:
         condition: service_healthy
     extends:
       file: common-config.yml
-      service: microservice-configserver-config
+      service: microservice-eureka-config
 
 volumes:
   accountsdb-data:

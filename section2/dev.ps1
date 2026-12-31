@@ -18,8 +18,8 @@
   (fetch + move the branch, files on disk untouched). Skip it with -NoSync.
 #>
 param(
-    [ValidateSet("configserver", "accounts", "loans", "cards")]
-    [string[]]$Services = @("configserver", "accounts", "loans", "cards"),
+    [ValidateSet("configserver", "eurekaserver", "accounts", "loans", "cards")]
+    [string[]]$Services = @("configserver", "eurekaserver", "accounts", "loans", "cards"),
     [switch]$NoBuild,
     [switch]$BuildOnly,
     [switch]$Down,
@@ -123,5 +123,5 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 Write-Host ""
 Invoke-Compose ps
-Write-Host "`nconfigserver: http://localhost:8071   accounts: http://localhost:8081   loans: http://localhost:8090   cards: http://localhost:9000" -ForegroundColor Green
+Write-Host "`nconfigserver: http://localhost:8071   eureka: http://localhost:8070   accounts: http://localhost:8081   loans: http://localhost:8090   cards: http://localhost:9000" -ForegroundColor Green
 Write-Host "MySQL: accountsdb localhost:3306   loansdb localhost:3307   cardsdb localhost:3308   (root / root)" -ForegroundColor Green

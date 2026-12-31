@@ -18,12 +18,42 @@ spring:
   sql:
     init:
       mode: always   # run schema.sql on startup (Spring only does it automatically for H2)
+  http:
+    serviceclient:
+      # base URL of each HTTP service group (see @ImportHttpServices in AccountsApplication)
+      # lb:// = "ask Eureka where this service is", no host or port written here
+      loans:
+        base-url: "lb://loans"
+      cards:
+        base-url: "lb://cards"
 
 management:
   endpoints:
     web:
       exposure:
         include: "*"    # /actuator/refresh, /actuator/health, ...
+  endpoint:
+    shutdown:
+      access: unrestricted   # POST /actuator/shutdown stops the app cleanly (it leaves Eureka first)
+  info:
+    env:
+      enabled: true          # /actuator/info shows the info.* values below (also on the Eureka dashboard)
+
+eureka:
+  instance:
+    prefer-ip-address: true  # register with the IP address, not the machine/container name
+  client:
+    register-with-eureka: true   # "add me to the registry"
+    fetch-registry: true         # "give me the list of the other services"
+    service-url:
+      # local runs; in Docker this is overridden by EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+      defaultZone: "http://localhost:8070/eureka/"
+
+info:
+  app:
+    name: "accounts"
+    description: "Eazy Bank Accounts Application"
+    version: "1.0.0"
 
 logging:
   pattern:
